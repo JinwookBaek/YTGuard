@@ -87,9 +87,9 @@ Privacy Note: No data is sent to any developer server. All optional approval API
 스토어 심사가 통과되면 Partner Center에서 **32자리 공식 스토어 확장 ID**가 발급됩니다. 아이 노트북에서 아래 4단계만 실행하면 **개발자 모드 OFF + 팝업 영원히 제거 + 아이가 끄기/삭제 불가** 상태가 완성됩니다!
 
 1. 기존 로컬(압축 풀린) YTGuard 제거 및 **`개발자 모드` OFF**
-2. 관리자 명령 프롬프트에서 공식 스토어 강제 설치 등록 (`<공식_확장_ID>` 교체):
+2. 관리자 명령 프롬프트에서 공식 스토어 강제 설치 등록:
    ```bat
-   reg add "HKLM\SOFTWARE\Policies\Microsoft\Edge\ExtensionInstallForcelist" /v 1 /t REG_SZ /d "<공식_확장_ID>;https://edge.microsoft.com/extensionwebstorebase/v1/crx" /f
+   reg add "HKLM\SOFTWARE\Policies\Microsoft\Edge\ExtensionInstallForcelist" /v 1 /t REG_SZ /d "lkdchmfimiolflgmjapnbmblhdhmogjo;https://edge.microsoft.com/extensionwebstorebase/v1/crx" /f
    ```
 3. *(선택)* 이제 `개발자 모드`가 필요 없으므로 F12 차단도 다시 켜고, `edge://extensions` 차단은 유지하거나 해제 가능:
    ```bat

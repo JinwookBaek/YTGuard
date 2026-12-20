@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "YTGuard - Parental Control for YouTube & Web",
+  "name": "YTGuard - Parental Control for YouTube",
   "version": "2.2.0",
-  "description": "Parental control for YouTube and Google Search with distraction hiding, keyword filtering, educational channel whitelists, and parent approval via Telegram & Notion.",
+  "description": "Distraction-free YouTube & web content filter with real-time parent approval via your own Telegram & Notion.",
   "permissions": [
     "storage",
     "alarms",
