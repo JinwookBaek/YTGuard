@@ -1,12 +1,62 @@
 (() => {
   "use strict";
 
-  const CONFIG = globalThis.YTGUARD_CONFIG || {};
-  const WF = CONFIG.WEB_FILTER || {};
-  if (!WF.ENABLED) return;
+  const BASE_CONFIG = globalThis.YTGUARD_CONFIG || {};
+  let CONFIG = {
+    ...BASE_CONFIG,
+    TEACHER_NOTICE: { ...(BASE_CONFIG.TEACHER_NOTICE || {}) },
+    WEB_FILTER: { ...(BASE_CONFIG.WEB_FILTER || {}) }
+  };
+  let WF = CONFIG.WEB_FILTER;
+  if (WF.ENABLED === false) return;
 
   const ROOT = document.documentElement;
   const CURRENT_HOST = window.location.hostname.toLowerCase().replace(/^www\./, "");
+
+  function isWorkerModeActive() {
+    const url = String(CONFIG.WORKER_URL || "").trim();
+    const key = String(CONFIG.DEVICE_API_KEY || "").trim();
+    return (
+      /^https?:\/\//i.test(url) &&
+      !url.includes("YOUR_") &&
+      key !== "" &&
+      !key.includes("YOUR_")
+    );
+  }
+
+  async function loadUserSettings() {
+    try {
+      const data = await chrome.storage.local.get("ytguard_user_settings");
+      const saved = data.ytguard_user_settings;
+      if (!saved) return;
+      CONFIG = {
+        ...BASE_CONFIG,
+        WORKER_URL: saved.workerUrl || BASE_CONFIG.WORKER_URL,
+        DEVICE_API_KEY: saved.deviceApiKey || BASE_CONFIG.DEVICE_API_KEY,
+        TEACHER_NOTICE: {
+          ...(BASE_CONFIG.TEACHER_NOTICE || {}),
+          ENABLED:
+            saved.teacherNoticeEnabled !== undefined
+              ? Boolean(saved.teacherNoticeEnabled)
+              : Boolean(BASE_CONFIG.TEACHER_NOTICE?.ENABLED !== false),
+          CONTACT:
+            saved.teacherContact !== undefined
+              ? saved.teacherContact
+              : BASE_CONFIG.TEACHER_NOTICE?.CONTACT || ""
+        },
+        WEB_FILTER: {
+          ...(BASE_CONFIG.WEB_FILTER || {}),
+          ENABLED:
+            saved.webFilterEnabled !== undefined
+              ? Boolean(saved.webFilterEnabled)
+              : BASE_CONFIG.WEB_FILTER?.ENABLED !== false
+        }
+      };
+      WF = CONFIG.WEB_FILTER;
+    } catch {
+      // ignore
+    }
+  }
 
   // 안전 학습 도메인 체크 (하위 도메인 포함)
   function isSafeDomain(host) {
@@ -29,14 +79,6 @@
   }
 
   if (isSafeDomain(CURRENT_HOST)) return;
-
-  const IS_WORKER_MODE =
-    typeof CONFIG.WORKER_URL === "string" &&
-    /^https?:\/\//i.test(CONFIG.WORKER_URL.trim()) &&
-    !CONFIG.WORKER_URL.includes("YOUR_") &&
-    typeof CONFIG.DEVICE_API_KEY === "string" &&
-    CONFIG.DEVICE_API_KEY.trim() !== "" &&
-    !CONFIG.DEVICE_API_KEY.includes("YOUR_");
 
   const STATE = {
     keywords: Array.isArray(WF.BLOCKED_KEYWORDS) ? [...WF.BLOCKED_KEYWORDS] : [],
@@ -175,7 +217,7 @@
 
   function startWorkerWebPolling(intervalMs) {
     stopWorkerWebPolling();
-    if (!IS_WORKER_MODE) return;
+    if (!isWorkerModeActive()) return;
 
     STATE.workerPollTimer = setInterval(async () => {
       const res = await sendBgMessage({
@@ -358,7 +400,7 @@
     STATE.decision = decision;
     ROOT.classList.remove("ytguard-web-blocked");
     removeWebOverlay();
-    if (IS_WORKER_MODE) {
+    if (isWorkerModeActive()) {
       startWorkerWebPolling(12000);
     } else {
       connectWaitPort();
@@ -384,7 +426,7 @@
     renderWebpageBlockedOverlay(decision);
 
     if (decision.status === "PENDING") {
-      if (IS_WORKER_MODE) {
+      if (isWorkerModeActive()) {
         startWorkerWebPolling(3000);
       } else {
         connectWaitPort();
@@ -798,7 +840,14 @@
       }
     }
 
-    const onDomReady = () => {
+    const onDomReady = async () => {
+      await loadUserSettings();
+      if (!WF.ENABLED) {
+        ROOT.classList.remove("ytguard-web-blocked");
+        removeWebOverlay();
+        return;
+      }
+
       if (isGoogleSearchPage()) {
         filterGoogleSearchResults();
 

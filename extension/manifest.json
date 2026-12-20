@@ -1,16 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "YTGuard - 자녀 유튜브 & 웹 보호",
-  "version": "2.1.0",
-  "description": "유튜브 승인·교육 채널 화이트리스트와 구글 검색 및 일반 웹페이지 유해 콘텐츠(타투·폭력 등) 필터링을 지원하는 자녀 보호 확장 프로그램입니다.",
+  "name": "YTGuard - Parental Control for YouTube & Web",
+  "version": "2.2.0",
+  "description": "Parental control for YouTube and Google Search with distraction hiding, keyword filtering, educational channel whitelists, and parent approval via Telegram & Notion.",
   "permissions": [
     "storage",
     "alarms",
     "tabs"
   ],
   "host_permissions": [
-    "https://api.telegram.org/*",
-    "https://api.notion.com/*",
     "https://*.workers.dev/*",
     "https://www.youtube.com/*",
     "https://m.youtube.com/*",
@@ -18,16 +16,21 @@
     "https://www.youtube-nocookie.com/*",
     "https://youtu.be/*"
   ],
+  "optional_host_permissions": [
+    "https://api.telegram.org/*",
+    "https://api.notion.com/*"
+  ],
   "background": {
     "service_worker": "background.js"
   },
+  "options_page": "options.html",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "YTGuard 작동 중",
+    "default_title": "YTGuard - Open Parent Settings",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",

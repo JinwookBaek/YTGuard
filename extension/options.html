@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YTGuard — Parent Settings</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <img src="icons/icon48.png" alt="YTGuard" class="logo" />
+      <div>
+        <h1>YTGuard Parent Settings</h1>
+        <p class="subtitle">Parental Control for YouTube &amp; Web</p>
+      </div>
+    </header>
+
+    <!-- PIN Lock Gate (shown only when a Parent PIN is configured) -->
+    <section id="pin-gate" class="card hidden">
+      <h2>🔒 Parent PIN Required</h2>
+      <p class="help">Enter your Parent PIN to view or modify YTGuard settings.</p>
+      <div class="row">
+        <input id="pin-unlock-input" type="password" inputmode="numeric" maxlength="12" placeholder="Enter PIN" autocomplete="off" />
+        <button id="pin-unlock-btn" type="button" class="btn btn-primary">Unlock</button>
+      </div>
+      <p id="pin-unlock-error" class="status error hidden"></p>
+    </section>
+
+    <!-- Main Settings Form -->
+    <form id="settings-form" class="hidden">
+      <section class="card">
+        <h2>1. Cloudflare Worker Connection (Recommended)</h2>
+        <p class="help">
+          Connect to your personal YTGuard Cloudflare Worker to enable Telegram approval requests, educational channel whitelists, and Notion logging.
+          <em>Without a Worker configured, local YouTube distraction blocking and Google/Web keyword filtering still work automatically.</em>
+        </p>
+
+        <label class="field">
+          <span>Worker URL</span>
+          <input id="workerUrl" type="url" placeholder="https://ytguard-worker.your-subdomain.workers.dev" />
+        </label>
+
+        <label class="field">
+          <span>Device API Key</span>
+          <div class="password-wrap">
+            <input id="deviceApiKey" type="password" placeholder="Same value as DEVICE_API_KEY in Cloudflare Secrets" autocomplete="off" />
+            <button id="toggleKeyBtn" type="button" class="btn btn-ghost">Show</button>
+          </div>
+        </label>
+
+        <label class="field">
+          <span>Device Name</span>
+          <input id="deviceName" type="text" maxlength="40" placeholder="Child Laptop" />
+        </label>
+
+        <div class="row">
+          <button id="testConnBtn" type="button" class="btn btn-secondary">🔌 Test Worker Connection</button>
+          <span id="testConnStatus" class="status"></span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2. Filtering &amp; Display Options</h2>
+
+        <label class="toggle-field">
+          <input id="allowSearch" type="checkbox" />
+          <div>
+            <strong>Allow YouTube Search</strong>
+            <p class="help-inline">Keep YouTube search usable for homework while hiding Home feed, Shorts, recommendations, and comments.</p>
+          </div>
+        </label>
+
+        <label class="toggle-field">
+          <input id="webFilterEnabled" type="checkbox" />
+          <div>
+            <strong>Enable Google Search &amp; Webpage Content Filter</strong>
+            <p class="help-inline">Block restricted topics (e.g., tattoos, violence) in Google Search and general webpages with parent approval requests.</p>
+          </div>
+        </label>
+
+        <label class="toggle-field">
+          <input id="teacherNoticeEnabled" type="checkbox" />
+          <div>
+            <strong>Show "For Teachers" Notice</strong>
+            <p class="help-inline">Display a brief note and parent contact on blocked screens for school teachers.</p>
+          </div>
+        </label>
+
+        <label class="field">
+          <span>Parent Contact Line (for Teachers)</span>
+          <input id="teacherContact" type="text" maxlength="100" placeholder="Contact parent: your-email@example.com" />
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>3. Parent Settings Lock (Optional)</h2>
+        <p class="help">Set a 4–12 digit PIN so this settings page cannot be changed without parent permission. Leave blank to keep unlocked.</p>
+        <label class="field">
+          <span>Parent PIN</span>
+          <input id="parentPin" type="password" inputmode="numeric" maxlength="12" placeholder="Leave blank for no PIN" autocomplete="new-password" />
+        </label>
+      </section>
+
+      <div class="footer-actions">
+        <button id="saveBtn" type="submit" class="btn btn-primary">💾 Save Settings</button>
+        <span id="saveStatus" class="status"></span>
+      </div>
+    </form>
+
+    <footer class="footer-note">
+      YTGuard sends data only to your own configured Cloudflare Worker / Notion / Telegram. No third-party tracking or ads.
+    </footer>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

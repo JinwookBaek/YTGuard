@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const CONFIG = globalThis.YTGUARD_CONFIG || {
+  const BASE_CONFIG = globalThis.YTGUARD_CONFIG || {
     ALLOW_SEARCH: true,
     QUICK_REASONS: ["Homework", "Class Video", "Science / Math", "Music / Art"],
     TEACHER_NOTICE: {
@@ -13,16 +13,55 @@
     }
   };
 
+  let CONFIG = {
+    ...BASE_CONFIG,
+    TEACHER_NOTICE: { ...(BASE_CONFIG.TEACHER_NOTICE || {}) }
+  };
+
   const IS_IFRAME = window.top !== window.self;
   const ROOT = document.documentElement;
 
-  const IS_WORKER_MODE =
-    typeof CONFIG.WORKER_URL === "string" &&
-    /^https?:\/\//i.test(CONFIG.WORKER_URL.trim()) &&
-    !CONFIG.WORKER_URL.includes("YOUR_") &&
-    typeof CONFIG.DEVICE_API_KEY === "string" &&
-    CONFIG.DEVICE_API_KEY.trim() !== "" &&
-    !CONFIG.DEVICE_API_KEY.includes("YOUR_");
+  function isWorkerModeActive() {
+    const url = String(CONFIG.WORKER_URL || "").trim();
+    const key = String(CONFIG.DEVICE_API_KEY || "").trim();
+    return (
+      /^https?:\/\//i.test(url) &&
+      !url.includes("YOUR_") &&
+      key !== "" &&
+      !key.includes("YOUR_")
+    );
+  }
+
+  async function loadUserSettings() {
+    try {
+      const data = await chrome.storage.local.get("ytguard_user_settings");
+      const saved = data.ytguard_user_settings;
+      if (!saved) return;
+      CONFIG = {
+        ...BASE_CONFIG,
+        WORKER_URL: saved.workerUrl || BASE_CONFIG.WORKER_URL,
+        DEVICE_API_KEY: saved.deviceApiKey || BASE_CONFIG.DEVICE_API_KEY,
+        ALLOW_SEARCH:
+          saved.allowSearch !== undefined
+            ? Boolean(saved.allowSearch)
+            : BASE_CONFIG.ALLOW_SEARCH,
+        TEACHER_NOTICE: {
+          ...(BASE_CONFIG.TEACHER_NOTICE || {}),
+          ENABLED:
+            saved.teacherNoticeEnabled !== undefined
+              ? Boolean(saved.teacherNoticeEnabled)
+              : Boolean(BASE_CONFIG.TEACHER_NOTICE?.ENABLED !== false),
+          CONTACT:
+            saved.teacherContact !== undefined
+              ? saved.teacherContact
+              : BASE_CONFIG.TEACHER_NOTICE?.CONTACT || ""
+        }
+      };
+      setHtmlPageClasses(STATE.pageType);
+    } catch {
+      // ignore
+    }
+  }
 
   const STATE = {
     currentUrl: "",
@@ -248,7 +287,7 @@
     }
 
     // 시청 중에도 부모님의 텔레그램 '시청권한 회수 / 채널 허용 취소'를 즉시 수신
-    if (IS_WORKER_MODE) {
+    if (isWorkerModeActive()) {
       startWorkerStatusPolling(12000);
     } else {
       connectWaitPort();
@@ -434,7 +473,7 @@
 
   function startWorkerStatusPolling(intervalMs) {
     stopWorkerStatusPolling();
-    if (!IS_WORKER_MODE || STATE.pageType !== "watch" || !STATE.videoId) return;
+    if (!isWorkerModeActive() || STATE.pageType !== "watch" || !STATE.videoId) return;
 
     const targetVideoId = STATE.videoId;
     STATE.workerPollTimer = setInterval(async () => {
@@ -707,8 +746,8 @@
           : "Could not check approval status";
       desc.textContent =
         status === "CONFIG_ERROR"
-          ? "Please ask a parent to finish configuring extension/config.js."
-          : "Please check your internet connection or Notion settings and try again.";
+          ? "Please ask a parent to open YTGuard Settings and enter the Worker URL and Device Key."
+          : "Please check your internet connection or settings and try again.";
     } else {
       badge.textContent = "🔒 Parent Approval Needed";
       title.textContent = "Ask your parent to watch this video";
@@ -765,8 +804,21 @@
       });
       actions.appendChild(refreshBtn);
     } else if (status === "CONFIG_ERROR" || status === "ERROR") {
+      if (status === "CONFIG_ERROR") {
+        const setupBtn = document.createElement("button");
+        setupBtn.className = "ytg-btn ytg-btn-primary";
+        setupBtn.type = "button";
+        setupBtn.textContent = "⚙️ Open Parent Settings";
+        setupBtn.addEventListener("click", () => {
+          sendBgMessage({ type: "OPEN_OPTIONS" });
+        });
+        actions.appendChild(setupBtn);
+      }
       const retryBtn = document.createElement("button");
-      retryBtn.className = "ytg-btn ytg-btn-primary";
+      retryBtn.className =
+        status === "CONFIG_ERROR"
+          ? "ytg-btn ytg-btn-secondary"
+          : "ytg-btn ytg-btn-primary";
       retryBtn.type = "button";
       retryBtn.textContent = "🔄 Try Again";
       retryBtn.addEventListener("click", () => runWatchAccessCheck(true));
@@ -923,7 +975,7 @@
     renderWatchOverlay(decision);
 
     if (decision.status === "PENDING") {
-      if (IS_WORKER_MODE) {
+      if (isWorkerModeActive()) {
         startWorkerStatusPolling(3000);
       } else {
         connectWaitPort();
@@ -1045,8 +1097,9 @@
   }
 
   function init() {
-    // 초기 DOM이 준비되면 현재 라우트 평가
-    const onReady = () => {
+    // 초기 DOM이 준비되면 저장된 사용자 설정 로드 후 현재 라우트 평가
+    const onReady = async () => {
+      await loadUserSettings();
       handleRouteChange(true);
     };
 

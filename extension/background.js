@@ -1,6 +1,48 @@
 importScripts("config.js");
 
-const CONFIG = globalThis.YTGUARD_CONFIG;
+const BASE_CONFIG = globalThis.YTGUARD_CONFIG || {};
+let CONFIG = { ...BASE_CONFIG };
+
+const USER_SETTINGS_KEY = "ytguard_user_settings";
+
+async function syncRuntimeConfig() {
+  try {
+    const data = await chrome.storage.local.get(USER_SETTINGS_KEY);
+    const saved = data[USER_SETTINGS_KEY] || {};
+    CONFIG = {
+      ...BASE_CONFIG,
+      WORKER_URL:
+        saved.workerUrl !== undefined && saved.workerUrl !== ""
+          ? saved.workerUrl
+          : BASE_CONFIG.WORKER_URL,
+      DEVICE_API_KEY:
+        saved.deviceApiKey !== undefined && saved.deviceApiKey !== ""
+          ? saved.deviceApiKey
+          : BASE_CONFIG.DEVICE_API_KEY,
+      DEVICE_NAME:
+        saved.deviceName !== undefined && saved.deviceName !== ""
+          ? saved.deviceName
+          : BASE_CONFIG.DEVICE_NAME,
+      ALLOW_SEARCH:
+        saved.allowSearch !== undefined
+          ? Boolean(saved.allowSearch)
+          : BASE_CONFIG.ALLOW_SEARCH
+    };
+  } catch {
+    CONFIG = { ...BASE_CONFIG };
+  }
+  return CONFIG;
+}
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes[USER_SETTINGS_KEY]) {
+    syncRuntimeConfig();
+  }
+});
+
+chrome.action.onClicked.addListener(() => {
+  chrome.runtime.openOptionsPage();
+});
 
 const STORAGE_KEYS = {
   ACCESS_CACHE: "ytguard_access_cache",
@@ -2137,12 +2179,21 @@ chrome.runtime.onConnect.addListener((port) => {
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (!message || !message.type) return false;
 
+  if (message.type === "OPEN_OPTIONS") {
+    chrome.runtime.openOptionsPage();
+    sendResponse({ ok: true });
+    return false;
+  }
+
   if (message.type === "CHECK_ACCESS") {
-    checkVideoAccess(
-      message.videoId,
-      message.clientMeta || {},
-      Boolean(message.forceRefresh)
-    )
+    syncRuntimeConfig()
+      .then(() =>
+        checkVideoAccess(
+          message.videoId,
+          message.clientMeta || {},
+          Boolean(message.forceRefresh)
+        )
+      )
       .then((decision) => sendResponse(decision))
       .catch((err) =>
         sendResponse({ status: "ERROR", error: err.message })
@@ -2151,18 +2202,22 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
 
   if (message.type === "REQUEST_APPROVAL") {
-    requestVideoApproval(
-      message.videoId,
-      message.clientMeta || {},
-      message.reason || ""
-    )
+    syncRuntimeConfig()
+      .then(() =>
+        requestVideoApproval(
+          message.videoId,
+          message.clientMeta || {},
+          message.reason || ""
+        )
+      )
       .then((res) => sendResponse(res))
       .catch((err) => sendResponse({ ok: false, error: err.message }));
     return true;
   }
 
   if (message.type === "MANUAL_POLL") {
-    pollTelegramOnce(0)
+    syncRuntimeConfig()
+      .then(() => pollTelegramOnce(0))
       .then(() =>
         checkVideoAccess(message.videoId, message.clientMeta || {}, true)
       )
@@ -2172,34 +2227,42 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   }
 
   if (message.type === "GET_BLOCKED_KEYWORDS") {
-    getEffectiveBlockedKeywords(Boolean(message.forceRefresh))
+    syncRuntimeConfig()
+      .then(() => getEffectiveBlockedKeywords(Boolean(message.forceRefresh)))
       .then((keywords) => sendResponse({ ok: true, keywords }))
       .catch((err) => sendResponse({ ok: false, keywords: [], error: err.message }));
     return true;
   }
 
   if (message.type === "CHECK_WEB_ACCESS") {
-    checkWebsiteAccess(message.hostname, Boolean(message.forceRefresh))
+    syncRuntimeConfig()
+      .then(() =>
+        checkWebsiteAccess(message.hostname, Boolean(message.forceRefresh))
+      )
       .then((decision) => sendResponse(decision))
       .catch((err) => sendResponse({ status: "BLOCKED", error: err.message }));
     return true;
   }
 
   if (message.type === "REQUEST_WEB_APPROVAL") {
-    requestWebsiteApproval(
-      message.hostname,
-      message.url,
-      message.title,
-      message.matchedKeywords || [],
-      message.reason || ""
-    )
+    syncRuntimeConfig()
+      .then(() =>
+        requestWebsiteApproval(
+          message.hostname,
+          message.url,
+          message.title,
+          message.matchedKeywords || [],
+          message.reason || ""
+        )
+      )
       .then((res) => sendResponse(res))
       .catch((err) => sendResponse({ ok: false, error: err.message }));
     return true;
   }
 
   if (message.type === "MANUAL_WEB_POLL") {
-    pollTelegramOnce(0)
+    syncRuntimeConfig()
+      .then(() => pollTelegramOnce(0))
       .then(() => checkWebsiteAccess(message.hostname, true))
       .then((decision) => sendResponse(decision))
       .catch((err) => sendResponse({ status: "BLOCKED", error: err.message }));
@@ -2311,8 +2374,9 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   runAutoCleanupIfNeeded().catch(() => {});
 });
 
-// 설치/시작 시 백업 폴링 알람 유지, 텔레그램 명령어 메뉴 등록, 기본 금지어 Notion 시드 (직접 모드 전용)
+// 설치/시작 시 설정 동기화 및 백업 폴링 알람 관리
 chrome.runtime.onInstalled.addListener(async () => {
+  await syncRuntimeConfig();
   if (!isConfigReady()) return;
   await setStorage(STORAGE_KEYS.WEB_KEYWORDS_CACHE, null);
   if (isWorkerMode()) {
@@ -2325,6 +2389,7 @@ chrome.runtime.onInstalled.addListener(async () => {
 });
 
 chrome.runtime.onStartup.addListener(async () => {
+  await syncRuntimeConfig();
   if (!isConfigReady() || isWorkerMode()) return;
   await ensurePollingAlarm();
   registerTelegramBotCommands().catch(() => {});
