@@ -1,0 +1,17 @@
+Windows Registry Editor Version 5.00
+
+; ============================================================================
+; YTGuard - Microsoft Edge Policy Restore (Unlock)
+; Removes YTGuard registry values cleanly so Edge returns to normal state.
+; Restart Microsoft Edge after applying.
+; ============================================================================
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge]
+"InPrivateModeAvailability"=-
+"BrowserGuestModeEnabled"=-
+"BrowserAddProfileEnabled"=-
+"BrowserSignin"=-
+"DeveloperToolsAvailability"=-
+"ForceGoogleSafeSearch"=-
+
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge\URLBlocklist]

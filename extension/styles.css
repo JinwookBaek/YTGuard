@@ -1,0 +1,450 @@
+/* ============================================================================
+   YTGuard - YouTube 제어 및 차단 오버레이 스타일
+   ============================================================================ */
+
+/* 1. 기본 잠금 상태 (Fail-Closed: 승인 확인 전까지 플레이어 블러 및 클릭 차단) */
+html.ytguard-locked #movie_player video,
+html.ytguard-locked .html5-video-player video,
+html.ytguard-locked ytd-player video {
+  filter: blur(24px) brightness(0.35) !important;
+  opacity: 0.15 !important;
+  pointer-events: none !important;
+}
+
+html.ytguard-locked #movie_player .ytp-chrome-bottom,
+html.ytguard-locked #movie_player .ytp-chrome-top,
+html.ytguard-locked #movie_player .ytp-cued-thumbnail-overlay {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* 2. 쇼츠(Shorts), 추천 피드, 댓글, 호버 미리보기, 미니플레이어 숨김 */
+ytd-reel-shelf-renderer,
+ytm-reel-shelf-renderer,
+ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+ytd-guide-entry-renderer:has(a[title="Shorts"]),
+ytd-guide-entry-renderer:has(a[href^="/shorts"]),
+ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
+ytd-mini-guide-entry-renderer:has(a[href^="/shorts"]),
+ytd-mini-guide-entry-renderer:has(yt-icon path[d*="17.77"]),
+yt-tab-shape[tab-title="Shorts"],
+ytd-video-preview,
+#video-preview,
+ytd-moving-thumbnail-renderer,
+#mouseover-overlay,
+html.ytguard-locked ytd-miniplayer {
+  display: none !important;
+}
+
+/* 홈 페이지: 알고리즘 추천 피드 숨김 (검색창이 있는 상단 헤더는 유지) */
+html.ytguard-home ytd-browse[page-subtype="home"],
+html.ytguard-home ytm-browse[page-subtype="home"],
+html.ytguard-home ytd-two-column-browse-results-renderer[page-subtype="home"],
+html.ytguard-home #chips-wrapper,
+html.ytguard-home tp-yt-app-drawer {
+  display: none !important;
+}
+
+/* 검색 허용 옵션이 꺼져 있을 때 검색창 숨김 */
+html.ytguard-search-blocked #center ytd-searchbox,
+html.ytguard-search-blocked yt-searchbox,
+html.ytguard-search-blocked #search-icon-legacy {
+  display: none !important;
+}
+
+/* 시청 페이지: 우측 추천 영상 사이드바, 댓글, 종료 화면 추천 숨김 */
+html.ytguard-watch #secondary,
+html.ytguard-watch #related,
+html.ytguard-watch ytd-watch-next-secondary-results-renderer,
+html.ytguard-watch #comments,
+html.ytguard-watch ytd-comments,
+html.ytguard-watch .ytp-ce-element,
+html.ytguard-watch .ytp-endscreen-content,
+html.ytguard-watch .ytp-autonav-endscreen-upnext-container,
+html.ytguard-watch .ytp-pause-overlay,
+html.ytguard-watch .ytp-related-videos-container,
+html.ytguard-watch ytm-item-section-renderer[section-identifier="related-items"],
+html.ytguard-watch ytm-comment-section-header-renderer {
+  display: none !important;
+}
+
+/* 우측 사이드바를 숨긴 시청 페이지에서 플레이어를 깔끔하게 중앙/넓게 정렬 */
+html.ytguard-watch ytd-watch-flexy #primary {
+  max-width: 1120px !important;
+  margin: 0 auto !important;
+}
+
+/* 3. 홈 페이지 검색 안내 배너 */
+#ytguard-home-banner {
+  position: fixed;
+  top: 120px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(680px, calc(100vw - 32px));
+  z-index: 100;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 20px;
+  padding: 36px 32px;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.45);
+  text-align: center;
+  font-family: "Segoe UI", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+#ytguard-home-banner .ytg-home-icon {
+  font-size: 44px;
+  margin-bottom: 12px;
+}
+
+#ytguard-home-banner h1 {
+  margin: 0 0 10px 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+#ytguard-home-banner p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #cbd5e1;
+}
+
+#ytguard-home-banner .ytg-home-tip {
+  margin-top: 20px;
+  padding: 12px 16px;
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  border-radius: 12px;
+  font-size: 13.5px;
+  color: #bfdbfe;
+}
+
+/* 4. 영상 차단 / 승인 요청 오버레이 */
+#ytguard-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-family: "Segoe UI", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+  box-sizing: border-box;
+}
+
+#ytguard-overlay.ytg-with-header {
+  top: 56px;
+  z-index: 1999;
+}
+
+#ytguard-overlay * {
+  box-sizing: border-box;
+}
+
+.ytg-card {
+  width: min(490px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 20px;
+  padding: 28px 26px;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
+  text-align: center;
+}
+
+.ytg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+  margin-bottom: 14px;
+}
+
+.ytg-badge.ytg-badge-warn {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+}
+
+.ytg-badge.ytg-badge-danger {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+}
+
+.ytg-title {
+  margin: 0 0 8px 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #ffffff;
+}
+
+.ytg-desc {
+  margin: 0 0 18px 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+
+.ytg-video-box {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-align: left;
+  margin-bottom: 16px;
+}
+
+.ytg-video-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f1f5f9;
+  line-height: 1.4;
+  margin-bottom: 4px;
+  word-break: break-word;
+}
+
+.ytg-video-channel {
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+
+.ytg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ytg-chip {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ytg-chip:hover {
+  border-color: #60a5fa;
+  background: rgba(59, 130, 246, 0.18);
+}
+
+.ytg-chip.ytg-chip-active {
+  border-color: #3b82f6;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.ytg-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 14px;
+  outline: none;
+  margin-bottom: 14px;
+}
+
+.ytg-input:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+}
+
+.ytg-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ytg-btn {
+  appearance: none;
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  padding: 13px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+}
+
+.ytg-btn:active {
+  transform: scale(0.98);
+}
+
+.ytg-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ytg-btn-primary {
+  background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+}
+
+.ytg-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+}
+
+.ytg-btn-secondary {
+  background: rgba(148, 163, 184, 0.16);
+  color: #e2e8f0;
+  font-size: 13.5px;
+  padding: 10px 14px;
+}
+
+.ytg-btn-secondary:hover:not(:disabled) {
+  background: rgba(148, 163, 184, 0.26);
+}
+
+.ytg-spinner {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 14px auto;
+  border: 3px solid rgba(148, 163, 184, 0.25);
+  border-top-color: #60a5fa;
+  border-radius: 50%;
+  animation: ytg-spin 0.85s linear infinite;
+}
+
+@keyframes ytg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ytg-error-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: left;
+  word-break: break-word;
+}
+
+/* 5. iframe 임베드용 컴팩트 스타일 */
+html.ytguard-embed #ytguard-overlay {
+  padding: 10px;
+}
+
+html.ytguard-embed .ytg-card {
+  padding: 16px 14px;
+  border-radius: 14px;
+}
+
+html.ytguard-embed .ytg-title {
+  font-size: 15px;
+}
+
+html.ytguard-embed .ytg-desc,
+html.ytguard-embed .ytg-video-title {
+  font-size: 12.5px;
+}
+
+html.ytguard-embed .ytg-btn {
+  padding: 9px 12px;
+  font-size: 13px;
+}
+
+/* 6. 승인 시청 중 남은 시간 / 화이트리스트 상태 배지 */
+#ytguard-timer-badge {
+  position: fixed;
+  top: 68px;
+  right: 18px;
+  z-index: 2147483645;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+html.ytguard-embed #ytguard-timer-badge {
+  top: 10px;
+  right: 10px;
+  font-size: 11.5px;
+  padding: 5px 10px;
+}
+
+#ytguard-timer-badge.ytg-timer-warning {
+  background: rgba(180, 83, 9, 0.94);
+  border-color: #fbbf24;
+  color: #fef3c7;
+}
+
+#ytguard-timer-badge.ytg-timer-permanent {
+  background: rgba(22, 101, 52, 0.92);
+  border-color: #4ade80;
+  color: #dcfce7;
+}
+
+#ytguard-timer-badge.ytg-fade-out {
+  opacity: 0;
+}
+
+/* 7. 국제학교 선생님 안내 및 연락처 섹션 */
+.ytg-teacher-notice {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.58);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  text-align: left;
+  user-select: text;
+}
+
+.ytg-teacher-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #93c5fd;
+  margin-bottom: 5px;
+}
+
+.ytg-teacher-msg {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #cbd5e1;
+  margin: 0 0 6px 0;
+}
+
+.ytg-teacher-contact {
+  font-size: 12px;
+  font-weight: 600;
+  color: #e2e8f0;
+  margin: 0;
+}

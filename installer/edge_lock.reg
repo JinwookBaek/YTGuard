@@ -1,0 +1,31 @@
+Windows Registry Editor Version 5.00
+
+; ============================================================================
+; YTGuard - Microsoft Edge Lock Policies (Windows 11)
+; Applies to all users on this PC (requires Administrator privileges).
+; Restart Microsoft Edge and verify at edge://policy after applying.
+; ============================================================================
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge]
+
+; Disable InPrivate (Incognito) mode (1 = Disabled)
+"InPrivateModeAvailability"=dword:00000001
+
+; Disable Guest mode (0 = Disabled)
+"BrowserGuestModeEnabled"=dword:00000000
+
+; Prevent adding new Edge profiles (0 = Disabled)
+"BrowserAddProfileEnabled"=dword:00000000
+
+; Disable arbitrary Microsoft/Google account sign-in in Edge (0 = Disabled)
+; NOTE: If you use Microsoft Family Safety with Edge account sync,
+;       comment out the line below by putting a semicolon (;) in front of it.
+"BrowserSignin"=dword:00000000
+
+; NOTE: Do NOT set DeveloperToolsAvailability=2 when using a locally loaded (Unpacked) extension!
+;       In modern Microsoft Edge, DeveloperToolsAvailability=2 disables Developer Mode and turns OFF unpacked extensions.
+;       With Cloudflare Workers mode enabled, no Telegram/Notion tokens exist in config.js anyway.
+; "DeveloperToolsAvailability"=dword:00000002
+
+; Force Google SafeSearch on all Google searches (1 = Forced)
+"ForceGoogleSafeSearch"=dword:00000001

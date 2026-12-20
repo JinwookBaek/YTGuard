@@ -1,0 +1,12 @@
+# Personal secrets & local config (NEVER commit!)
+extension/config.js
+
+# OS & temporary archives
+.DS_Store
+Thumbs.db
+*.zip
+
+# Cloudflare Wrangler / Node
+.wrangler/
+.dev.vars
+node_modules/

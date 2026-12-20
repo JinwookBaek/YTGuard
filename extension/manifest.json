@@ -1,0 +1,79 @@
+{
+  "manifest_version": 3,
+  "name": "YTGuard - 자녀 유튜브 & 웹 보호",
+  "version": "2.1.0",
+  "description": "유튜브 승인·교육 채널 화이트리스트와 구글 검색 및 일반 웹페이지 유해 콘텐츠(타투·폭력 등) 필터링을 지원하는 자녀 보호 확장 프로그램입니다.",
+  "permissions": [
+    "storage",
+    "alarms",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://api.telegram.org/*",
+    "https://api.notion.com/*",
+    "https://*.workers.dev/*",
+    "https://www.youtube.com/*",
+    "https://m.youtube.com/*",
+    "https://music.youtube.com/*",
+    "https://www.youtube-nocookie.com/*",
+    "https://youtu.be/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "YTGuard 작동 중",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://m.youtube.com/*",
+        "https://music.youtube.com/*",
+        "https://www.youtube-nocookie.com/*",
+        "https://youtu.be/*"
+      ],
+      "js": [
+        "config.js",
+        "content.js"
+      ],
+      "css": [
+        "styles.css"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "exclude_matches": [
+        "https://www.youtube.com/*",
+        "https://m.youtube.com/*",
+        "https://music.youtube.com/*",
+        "https://www.youtube-nocookie.com/*",
+        "https://youtu.be/*"
+      ],
+      "js": [
+        "config.js",
+        "web_filter.js"
+      ],
+      "css": [
+        "web_filter.css"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ]
+}

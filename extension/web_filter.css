@@ -1,0 +1,311 @@
+/* ============================================================================
+   YTGuard v2 - 구글 검색 및 일반 웹페이지 유해 콘텐츠 필터 스타일
+   ============================================================================ */
+
+/* 차단 시 본문 전체 블러 및 스크롤 잠금 */
+html.ytguard-web-blocked,
+html.ytguard-web-blocked body {
+  overflow: hidden !important;
+}
+
+html.ytguard-web-blocked body > :not(#ytguard-web-overlay):not(#ytguard-web-badge) {
+  filter: blur(26px) brightness(0.25) !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+
+/* 구글 검색 결과 내 필터링된 개별 항목 숨김 */
+.ytguard-hidden-result {
+  display: none !important;
+}
+
+/* 구글 검색 결과 필터 안내 소형 배지 */
+#ytguard-search-pill {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 2147483644;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  color: #e2e8f0;
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* 전체 차단 / 승인 요청 오버레이 */
+#ytguard-web-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+#ytguard-web-overlay * {
+  box-sizing: border-box;
+}
+
+.ytgw-card {
+  width: min(500px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 20px;
+  padding: 28px 26px;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
+}
+
+.ytgw-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+  margin-bottom: 14px;
+}
+
+.ytgw-badge.ytgw-badge-warn {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+}
+
+.ytgw-title {
+  margin: 0 0 8px 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #ffffff;
+}
+
+.ytgw-desc {
+  margin: 0 0 18px 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+
+.ytgw-info-box {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-align: left;
+  margin-bottom: 16px;
+}
+
+.ytgw-page-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f1f5f9;
+  line-height: 1.4;
+  margin-bottom: 4px;
+  word-break: break-word;
+}
+
+.ytgw-domain {
+  font-size: 12.5px;
+  color: #94a3b8;
+  word-break: break-all;
+}
+
+.ytgw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ytgw-chip {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.ytgw-chip:hover {
+  border-color: #60a5fa;
+  background: rgba(59, 130, 246, 0.18);
+}
+
+.ytgw-chip.ytgw-chip-active {
+  border-color: #3b82f6;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.ytgw-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 14px;
+  outline: none;
+  margin-bottom: 14px;
+}
+
+.ytgw-input:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+}
+
+.ytgw-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ytgw-btn {
+  appearance: none;
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  padding: 13px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ytgw-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ytgw-btn-primary {
+  background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+}
+
+.ytgw-btn-secondary {
+  background: rgba(148, 163, 184, 0.16);
+  color: #e2e8f0;
+  font-size: 13.5px;
+  padding: 10px 14px;
+}
+
+.ytgw-spinner {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 14px auto;
+  border: 3px solid rgba(148, 163, 184, 0.25);
+  border-top-color: #60a5fa;
+  border-radius: 50%;
+  animation: ytgw-spin 0.85s linear infinite;
+}
+
+@keyframes ytgw-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ytgw-error-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+  font-size: 12.5px;
+  text-align: left;
+  word-break: break-word;
+}
+
+.ytgw-teacher-notice {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.58);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  text-align: left;
+  user-select: text;
+}
+
+.ytgw-teacher-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #93c5fd;
+  margin-bottom: 5px;
+}
+
+.ytgw-teacher-msg {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #cbd5e1;
+  margin: 0 0 6px 0;
+}
+
+.ytgw-teacher-contact {
+  font-size: 12px;
+  font-weight: 600;
+  color: #e2e8f0;
+  margin: 0;
+}
+
+/* 승인된 웹사이트 남은 시간 / 상시 허용 배지 */
+#ytguard-web-badge {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  z-index: 2147483645;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+#ytguard-web-badge.ytgw-timer-warning {
+  background: rgba(180, 83, 9, 0.94);
+  border-color: #fbbf24;
+  color: #fef3c7;
+}
+
+#ytguard-web-badge.ytgw-timer-permanent {
+  background: rgba(22, 101, 52, 0.92);
+  border-color: #4ade80;
+  color: #dcfce7;
+}
+
+#ytguard-web-badge.ytgw-fade-out {
+  opacity: 0;
+}

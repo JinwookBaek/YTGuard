@@ -1,0 +1,13 @@
+name = "ytguard-worker"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+NOTION_API_VERSION = "2022-06-28"
+AUTO_CLEANUP_DAYS = "90"
+# 텔레그램 만료 시각 표시용 시차 (베트남/태국: 7, 한국: 9)
+DISPLAY_TZ_OFFSET_HOURS = "7"
+
+# 매일 1회 90일 지난 오래된 기록 자동 정리 (UTC 03:00)
+[triggers]
+crons = ["0 3 * * *"]
