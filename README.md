@@ -175,33 +175,46 @@ Notion에서 새 **전체 페이지 데이터베이스(표 보기)**를 만들�
 - Edge 외의 다른 브라우저(Chrome, Firefox 등)로 우회하는 것을 막으려면 Windows 기본 기능인 **Microsoft Family Safety**에서 앱/웹 제한을 함께 켜두는 것을 권장합니다.
   - *참고*: Microsoft Family Safety와 Edge 계정 동기화를 함께 사용 중이라면, 설치 전 `installer/edge_lock.reg` 파일에서 `"BrowserSignin"=dword:00000000` 줄 맨 앞에 세미콜론(`;`)을 붙여 주석 처리하세요.
 
-### 설치 순서
+### 설치 방법 A: Microsoft Edge 공식 스토어 강제 설치 (권장 ⭐ — 개발자 모드 팝업 없음 · 삭제/끄기 불가)
 
-1. 프로젝트 폴더 전체를 자녀 노트북으로 복사합니다.
-2. `installer\install.bat` 파일을 **우클릭 → [관리자 권한으로 실행]**합니다.
-   - `C:\ProgramData\YTGuard\extension`으로 확장 복사
-   - 일반 사용자(자녀 계정)의 파일 수정·삭제 권한 차단 (`icacls`)
-   - `edge_lock.reg` 자동 적용 (`InPrivate`, 게스트 모드, 프로필 추가, 개발자 도구 F12 차단)
-3. 열려 있는 **Microsoft Edge를 모두 완전히 종료**한 뒤 다시 실행합니다.
-4. Edge 주소창에 `edge://extensions` 입력 후 이동합니다.
-5. 왼쪽 하단 **[개발자 모드]**를 켜고, **[압축 풀린 파일 로드]**를 클릭해 아래 폴더를 선택합니다:
-   ```text
-   C:\ProgramData\YTGuard\extension
+> YTGuard는 Microsoft Edge Add-ons 공식 스토어에 등록되어 있습니다 (`CRX ID: lkdchmfimiolflgmjapnbmblhdhmogjo`).
+> 별도의 파일 복사나 `개발자 모드` 없이 아래 명령어만으로 **끄기·제거 불가능한 강제 설치**가 완료됩니다!
+
+1. 자녀 Windows 11 노트북에서 **명령 프롬프트(`cmd`)를 관리자 권한으로 실행**하고 아래 정책을 적용합니다:
+   ```bat
+   reg add "HKLM\SOFTWARE\Policies\Microsoft\Edge\ExtensionInstallForcelist" /v 1 /t REG_SZ /d "lkdchmfimiolflgmjapnbmblhdhmogjo;https://edge.microsoft.com/extensionwebstorebase/v1/crx" /f
+   reg add "HKLM\SOFTWARE\Policies\Microsoft\Edge" /v InPrivateModeAvailability /t REG_DWORD /d 1 /f
+   reg add "HKLM\SOFTWARE\Policies\Microsoft\Edge" /v BrowserGuestModeEnabled /t REG_DWORD /d 0 /f
+   reg add "HKLM\SOFTWARE\Policies\Microsoft\Edge" /v BrowserAddProfileEnabled /t REG_DWORD /d 0 /f
+   reg add "HKLM\SOFTWARE\Policies\Microsoft\Edge" /v ForceGoogleSafeSearch /t REG_DWORD /d 1 /f
+   reg add "HKLM\SOFTWARE\Policies\Microsoft\Edge" /v DeveloperToolsAvailability /t REG_DWORD /d 2 /f
    ```
-6. 주소창에 `edge://policy`를 입력해 정책 목록에 `InPrivateModeAvailability`, `BrowserAddProfileEnabled`, `BrowserGuestModeEnabled`, `ForceGoogleSafeSearch` 등이 **`확인(OK)`**으로 표시되는지 확인합니다.
-7. *(필수 마무리 잠금)* 확장을 로드해 `YTGuard` 스위치가 켜진 것을 확인한 뒤, 아이가 `edge://extensions`에 들어가 확장을 끄지 못하도록 관리자 명령 프롬프트에서 아래 1줄을 실행합니다:
+   *(Microsoft 계정 로그인도 막으려면 `BrowserSignin = 0`을 추가하세요. Microsoft Family Safety 동기화를 쓰신다면 생략합니다.)*
+2. Edge를 완전히 재시작(`taskkill /f /im msedge.exe` 후 실행)하면 **YTGuard가 자동으로 강제 설치**됩니다!
+3. Edge에 불필요한 기존 프로필이 있다면 `edge://settings/profiles`에서 자녀 프로필 1개만 남기고 삭제합니다.
+4. Edge 오른쪽 위 퍼즐(확장) 메뉴 → **`YTGuard`** 클릭(또는 `edge://extensions` → `세부 정보` → `확장 옵션`)하여 **Parent Settings** 화면을 엽니다:
+   - **Worker URL**: 3단계에서 배포한 본인의 Cloudflare Worker 주소
+   - **Device API Key**: Cloudflare Secrets의 `DEVICE_API_KEY` (`🔌 Test Worker Connection`으로 연결 확인!)
+   - **Parent Contact Line**: 국제학교 선생님용 부모님 연락처
+   - **Parent PIN**: 아이가 설정을 변경하지 못하도록 부모님 PIN 번호 입력
+   - **`💾 Save Settings`** 클릭하면 완료!
+
+---
+
+### 설치 방법 B: 로컬 폴더(개발자 모드)로 직접 설치 (코드 수정·개발용)
+
+1. 프로젝트 폴더 전체를 자녀 노트북으로 복사합니다 (`extension/config.js` 작성 완료 상태).
+2. `installer\install.bat` 파일을 **우클릭 → [관리자 권한으로 실행]**합니다.
+3. 열려 있는 **Microsoft Edge를 모두 완전히 종료**한 뒤 다시 실행합니다.
+4. Edge 주소창에 `edge://extensions` → **[개발자 모드]** 켜기 → **[압축 풀린 파일 로드]** → `C:\ProgramData\YTGuard\extension` 선택.
+5. `edge://policy`에서 정책 적용(`확인`) 여부를 확인한 뒤, `edge://extensions` 접근을 막으려면 관리자 명령 프롬프트에서 아래 1줄을 실행합니다:
    ```bat
    reg add "HKLM\SOFTWARE\Policies\Microsoft\Edge\URLBlocklist" /v 1 /t REG_SZ /d "edge://extensions" /f
    ```
-   *(실행 후 `edge://policy`에서 **`[정책 새로 고침]`** 클릭 또는 `taskkill /f /im msedge.exe`로 Edge 재시작)*
-   - 나중에 부모님이 `edge://extensions`에 다시 들어가려면 `reg delete "HKLM\SOFTWARE\Policies\Microsoft\Edge\URLBlocklist" /v 1 /f` 실행 후 `[정책 새로 고침]`을 누르세요.
+   *(나중에 다시 열려면 `reg delete "HKLM\SOFTWARE\Policies\Microsoft\Edge\URLBlocklist" /v 1 /f` 실행 후 `edge://policy`에서 `[정책 새로 고침]` 클릭)*
 
 ### 정책 원상복구 방법
-- 유지보수나 설정 변경을 위해 개발자 도구/프로필 제한을 풀고 싶을 때는 `installer\edge_unlock.reg`를 관리자 권한으로 실행한 뒤 Edge를 재시작하면 모든 정책이 깔끔하게 제거됩니다.
-
-### (선택) `ExtensionInstallForcelist` 강제 설치 안내
-- 개발자 모드로 로드한 로컬 폴더 확장은 Windows 정책으로 강제 설치할 수 없습니다.
-- 향후 자녀가 커서 `edge://extensions`에서 확장을 직접 끄는 것까지 막아야 할 때는, 확장 프로그램을 Microsoft Edge Add-ons 스토어에 **미등록(Hidden/Unlisted)**으로 배포한 뒤 발급된 스토어 확장 ID를 `HKLM\SOFTWARE\Policies\Microsoft\Edge\ExtensionInstallForcelist`에 등록해 강제 설치할 수 있습니다. (단, 비도메인 개인 Windows PC에서는 적용 여부를 `edge://policy`에서 반드시 확인해야 합니다.)
+- 유지보수나 삭제를 위해 모든 정책을 풀고 싶을 때는 `installer\edge_unlock.reg`를 관리자 권한으로 실행(및 강제 설치 제거 시 `reg delete "HKLM\SOFTWARE\Policies\Microsoft\Edge\ExtensionInstallForcelist" /f`)한 뒤 Edge를 재시작하세요.
 
 ---
 
